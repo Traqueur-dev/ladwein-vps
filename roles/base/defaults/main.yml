@@ -1,0 +1,8 @@
+base_admin_user: deploy
+base_admin_keys: []
+
+# ufw: what is reachable from outside; 443/udp is HTTP/3
+base_open_ports:
+  - { port: "80", proto: tcp }
+  - { port: "443", proto: tcp }
+  - { port: "443", proto: udp }

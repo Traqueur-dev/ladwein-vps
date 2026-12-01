@@ -1,0 +1,13 @@
+edge_caddy_version: "2.11.9"
+
+# Contact address given to Let's Encrypt; empty sends none
+edge_acme_email: ""
+
+edge_dir: /srv/edge
+
+# The shared Docker network every served project joins; requests reach the projects from this subnet
+edge_network: edge
+edge_subnet: 172.31.0.0/24
+
+# false writes the files and creates the network without starting Caddy (another proxy still holds 80/443)
+edge_start: true

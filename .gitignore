@@ -1,0 +1,6 @@
+# The vault password never lives in the repository
+.vault-pass
+*.vault-pass
+
+*.retry
+.idea/

@@ -1,0 +1,79 @@
+- name: Refuse to lock everyone out
+  ansible.builtin.assert:
+    that: base_admin_keys | length > 0
+    fail_msg: base_admin_keys is empty; root and password logins are about to be turned off
+
+- name: Install the base packages
+  ansible.builtin.apt:
+    name: [sudo, ufw, unattended-upgrades, ca-certificates, curl]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the admin account
+  ansible.builtin.user:
+    name: "{{ base_admin_user }}"
+    groups: [sudo]
+    append: true
+    shell: /bin/bash
+    create_home: true
+
+- name: Give the admin account its SSH keys, and only those
+  ansible.posix.authorized_key:
+    user: "{{ base_admin_user }}"
+    key: "{{ base_admin_keys | join('\n') }}"
+    exclusive: true
+  ignore_errors: "{{ ansible_check_mode }}"    # a dry run has not created the account
+
+# The account has no password, so sudo cannot ask for one
+- name: Let the admin account use sudo without a password
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/90-{{ base_admin_user }}
+    content: "{{ base_admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    mode: "0440"
+    validate: visudo -cf %s
+
+# sshd keeps the first value it reads, and the main file includes sshd_config.d/ before its own lines:
+# a low number wins over the host's own drop-ins (cloud-init writes 50-cloud-init.conf)
+- name: Allow SSH by key only, never as root
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/05-hardening.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+    mode: "0644"
+    validate: sshd -t -f %s
+  notify: Reload ssh
+
+# A dry run on a fresh host has not installed ufw yet: its errors there say nothing
+- name: Set up the firewall
+  ignore_errors: "{{ ansible_check_mode }}"
+  block:
+    - name: Limit SSH connection attempts
+      community.general.ufw:
+        rule: limit
+        port: "22"
+        proto: tcp
+
+    - name: Open the public ports
+      community.general.ufw:
+        rule: allow
+        port: "{{ item.port }}"
+        proto: "{{ item.proto }}"
+      loop: "{{ base_open_ports }}"
+
+    - name: Deny everything else coming in, then turn the firewall on
+      community.general.ufw:
+        state: enabled
+        direction: incoming
+        policy: deny
+
+- name: Install security updates every day
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    mode: "0644"

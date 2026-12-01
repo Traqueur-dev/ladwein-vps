@@ -1,0 +1,14 @@
+# Everything that belongs to this host. The roles carry nothing of it.
+
+# The name Ansible connects to: an A record to the VPS, DNS only
+vps_address: vps.ladwein.dev
+
+# Who may log in over SSH: the deploy account and its public keys
+base_admin_user: deploy
+base_admin_keys:
+  - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII1Pk2RHWl087xEOEdFULOEPfhvzBKU386x/iMRhfq82 ladwein-vps
+
+edge_caddy_version: "2.11.9"
+
+# Stays false while the registry's own Caddy holds 80/443; true once it is gone
+edge_start: false

@@ -1,0 +1,7 @@
+- name: VPS ground
+  hosts: vps
+  become: true
+  roles:
+    - { role: base, tags: base }
+    - { role: docker, tags: docker }
+    - { role: edge, tags: edge }

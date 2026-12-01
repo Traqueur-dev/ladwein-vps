@@ -1,0 +1,41 @@
+- name: Create the edge directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ edge_dir }}", mode: "0755" }
+    - { path: "{{ edge_dir }}/sites", mode: "0755" }
+    - { path: "{{ edge_dir }}/data", mode: "0700" }
+    - { path: "{{ edge_dir }}/config", mode: "0700" }
+
+# Created outside compose so that projects can join it before Caddy runs, and so that it outlives the edge project
+- name: Create the shared network
+  community.docker.docker_network:
+    name: "{{ edge_network }}"
+    ipam_config:
+      - subnet: "{{ edge_subnet }}"
+  ignore_errors: "{{ ansible_check_mode }}"    # a dry run on a fresh host has no Docker yet
+
+- name: Write compose.yml and the Caddyfile
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - { src: compose.yml.j2, dest: "{{ edge_dir }}/compose.yml" }
+    - { src: Caddyfile.j2, dest: "{{ edge_dir }}/Caddyfile" }
+  notify: Restart edge
+
+- name: Start Caddy
+  community.docker.docker_compose_v2:
+    project_src: "{{ edge_dir }}"
+    state: present
+    pull: missing
+  when: edge_start
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Apply the pending restarts
+  ansible.builtin.meta: flush_handlers

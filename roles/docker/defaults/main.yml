@@ -1,0 +1,9 @@
+docker_apt_arch:
+  x86_64: amd64
+  aarch64: arm64
+
+docker_daemon:
+  log-driver: json-file
+  log-opts:
+    max-size: 10m
+    max-file: "5"

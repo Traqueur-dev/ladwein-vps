@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+{% if edge_acme_email %}
+{
+	email {{ edge_acme_email }}
+}
+
+{% endif %}
+# One file per site, dropped in sites/ by the project that owns it. No file yet is not an error.
+import /etc/caddy/sites/*.caddy

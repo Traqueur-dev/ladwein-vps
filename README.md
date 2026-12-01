@@ -1,0 +1,43 @@
+# ladwein-vps
+
+Le socle du VPS personnel, par Ansible : le compte d'administration, le pare-feu, Docker et un Caddy commun qui tient
+les ports 80 et 443. Ce dépôt ne connaît aucun projet : chacun se branche sur le socle par le contrat ci-dessous, depuis
+son propre dépôt.
+
+```bash
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook -i inventories/vps playbooks/site.yml --check --diff   # voir
+ansible-playbook -i inventories/vps playbooks/site.yml                  # appliquer
+```
+
+Tout se lance depuis WSL (ou Linux), jamais depuis un dossier Windows : Ansible ignore un `ansible.cfg` placé dans un
+dossier accessible en écriture à tous, ce que sont les disques Windows vus de WSL.
+
+| Dossier | Rôle |
+|---|---|
+| `inventories/vps/` | tout ce qui est propre à l'hôte : adresse, clés SSH, versions |
+| `roles/base` | compte `deploy`, SSH par clé seulement, ufw, mises à jour de sécurité |
+| `roles/docker` | Docker Engine et le plugin compose, depuis le dépôt de Docker |
+| `roles/edge` | Caddy en Docker Compose, le réseau partagé `edge` et le dossier des sites |
+
+## Le contrat avec les projets
+
+Un projet qui veut être servi sur Internet :
+
+1. dépose un fichier `<site>.caddy` dans `/srv/edge/sites/`, qui ne décrit que ses propres domaines ;
+2. branche ses conteneurs sur le réseau Docker externe `edge`, avec des noms préfixés par le projet pour éviter les
+   collisions (`nora`, `projo-site`…) ;
+3. recharge Caddy après tout changement de son fichier :
+   `docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile`.
+
+Les requêtes arrivent aux projets depuis le sous-réseau `172.31.0.0/24` : c'est lui qu'un service doit croire pour
+l'en-tête `X-Forwarded-For`. Pour retirer un projet, on supprime son fichier, on recharge Caddy et on arrête ses
+conteneurs ; le socle ne bouge pas.
+
+## Mise en place sur un VPS qui a déjà un Caddy
+
+Les deux Caddy ne peuvent pas tenir les ports 80 et 443 en même temps. Dans l'ordre :
+
+1. Lancer ce dépôt avec `edge_start: false` : les fichiers et le réseau `edge` existent, Caddy ne démarre pas.
+2. Brancher le projet existant sur le contrat et arrêter son propre Caddy.
+3. Passer `edge_start: true` et relancer ce dépôt. Caddy redemande les certificats au premier démarrage.
