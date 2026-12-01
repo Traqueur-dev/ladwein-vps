@@ -8,6 +8,17 @@ base_admin_user: deploy
 base_admin_keys:
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII1Pk2RHWl087xEOEdFULOEPfhvzBKU386x/iMRhfq82 ladwein-vps
 
+# The role's log rotation, plus the address pools the host was set up with: networks without an explicit subnet
+# keep coming from them
+docker_daemon:
+  log-driver: json-file
+  log-opts:
+    max-size: 10m
+    max-file: "5"
+  default-address-pools:
+    - { base: 172.17.0.0/12, size: 24 }
+    - { base: 192.168.0.0/16, size: 24 }
+
 edge_caddy_version: "2.11.9"
 
 # Stays false while the registry's own Caddy holds 80/443; true once it is gone
