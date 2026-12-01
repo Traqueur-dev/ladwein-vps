@@ -17,6 +17,13 @@ seulement au premier enregistrement de la machine.
 Tout se lance depuis WSL (ou Linux), jamais depuis un dossier Windows : Ansible ignore un `ansible.cfg` placé dans un
 dossier accessible en écriture à tous, ce que sont les disques Windows vus de WSL.
 
+## Ce qui tourne dessus
+
+![Les points d'entrée du VPS, le Caddy commun, et les conteneurs de valkn-infra et de projo](docs/carte.svg)
+
+Cette carte est un état des lieux, mis à jour à la main quand un projet arrive ou part : le code de ce dépôt, lui, ne
+connaît toujours aucun projet.
+
 | Dossier | Rôle |
 |---|---|
 | `inventories/vps/` | tout ce qui est propre à l'hôte : adresse, clés SSH, versions |
@@ -24,6 +31,7 @@ dossier accessible en écriture à tous, ce que sont les disques Windows vus de 
 | `roles/docker` | Docker Engine et le plugin compose, depuis le dépôt de Docker |
 | `roles/edge` | Caddy en Docker Compose, le réseau partagé `edge` et le dossier des sites |
 | `roles/netbird` | l'agent NetBird : l'accès d'administration et les liaisons privées vers d'autres machines |
+| `docs/` | la carte de ce qui tourne sur le VPS |
 
 ## Le contrat avec les projets
 
