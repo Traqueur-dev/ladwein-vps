@@ -21,5 +21,5 @@ docker_daemon:
 
 edge_caddy_version: "2.11.9"
 
-# Stays false while the registry's own Caddy holds 80/443; true once it is gone
-edge_start: false
+# The shared Caddy holds 80/443
+edge_start: true
