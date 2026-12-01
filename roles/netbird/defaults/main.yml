@@ -3,3 +3,6 @@ netbird_setup_key: "{{ vault_netbird_setup_key | default('') }}"
 
 netbird_apt_key_url: https://pkgs.netbird.io/debian/public.key
 netbird_apt_uri: https://pkgs.netbird.io/debian
+
+# The interface NetBird creates
+netbird_interface: wt0

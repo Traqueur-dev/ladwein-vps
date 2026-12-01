@@ -57,3 +57,11 @@
       ansible.builtin.command: netbird up --setup-key "{{ netbird_setup_key }}"
       no_log: true
       changed_when: true
+
+# The NetBird network is ours: what arrives through it may reach any service that listens on it
+- name: Let the NetBird network through the firewall
+  community.general.ufw:
+    rule: allow
+    direction: in
+    interface: "{{ netbird_interface }}"
+  ignore_errors: "{{ ansible_check_mode }}"

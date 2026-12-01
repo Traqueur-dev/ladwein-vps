@@ -35,6 +35,9 @@ Un projet qui veut être servi sur Internet :
 3. recharge Caddy après tout changement de son fichier :
    `docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile`.
 
+Un service d'administration peut aussi n'écouter que sur l'adresse NetBird du VPS : le pare-feu laisse entrer tout ce qui
+arrive par l'interface NetBird `wt0`, et rien d'autre ne l'atteint.
+
 Les requêtes arrivent aux projets depuis le sous-réseau `172.31.0.0/24` : c'est lui qu'un service doit croire pour
 l'en-tête `X-Forwarded-For`. Pour retirer un projet, on supprime son fichier, on recharge Caddy et on arrête ses
 conteneurs ; le socle ne bouge pas.
