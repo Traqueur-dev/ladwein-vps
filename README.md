@@ -6,9 +6,13 @@ son propre dépôt.
 
 ```bash
 ansible-galaxy collection install -r requirements.yml
-ansible-playbook -i inventories/vps playbooks/site.yml --check --diff   # voir
-ansible-playbook -i inventories/vps playbooks/site.yml                  # appliquer
+ansible-playbook -i inventories/vps playbooks/site.yml --ask-vault-pass --check --diff   # voir
+ansible-playbook -i inventories/vps playbooks/site.yml --ask-vault-pass                  # appliquer
 ```
+
+Les secrets vont dans `inventories/vps/group_vars/vps/vault.yml`, chiffré par ansible-vault ; le mot de passe du coffre
+reste hors du dépôt. Aujourd'hui, il ne contient que `vault_netbird_setup_key`, la clé d'installation NetBird, lue
+seulement au premier enregistrement de la machine.
 
 Tout se lance depuis WSL (ou Linux), jamais depuis un dossier Windows : Ansible ignore un `ansible.cfg` placé dans un
 dossier accessible en écriture à tous, ce que sont les disques Windows vus de WSL.
@@ -19,6 +23,7 @@ dossier accessible en écriture à tous, ce que sont les disques Windows vus de 
 | `roles/base` | compte `deploy`, SSH par clé seulement, ufw, mises à jour de sécurité |
 | `roles/docker` | Docker Engine et le plugin compose, depuis le dépôt de Docker |
 | `roles/edge` | Caddy en Docker Compose, le réseau partagé `edge` et le dossier des sites |
+| `roles/netbird` | l'agent NetBird : l'accès d'administration et les liaisons privées vers d'autres machines |
 
 ## Le contrat avec les projets
 

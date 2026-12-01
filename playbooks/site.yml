@@ -5,3 +5,4 @@
     - { role: base, tags: base }
     - { role: docker, tags: docker }
     - { role: edge, tags: edge }
+    - { role: netbird, tags: netbird }

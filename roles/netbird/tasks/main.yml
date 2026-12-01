@@ -1,0 +1,59 @@
+- name: Fetch NetBird's signing key
+  ansible.builtin.get_url:
+    url: "{{ netbird_apt_key_url }}"
+    dest: /etc/apt/keyrings/netbird.asc
+    mode: "0644"
+
+- name: Add NetBird's apt repository
+  ansible.builtin.deb822_repository:
+    name: netbird
+    types: [deb]
+    uris: "{{ netbird_apt_uri }}"
+    suites: [stable]
+    components: [main]
+    signed_by: /etc/apt/keyrings/netbird.asc
+
+# A dry run on a fresh host has not added the repository: the package cannot be found there
+- name: Install the NetBird agent
+  ansible.builtin.apt:
+    name: netbird
+    state: present
+    update_cache: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Install the NetBird service
+  ansible.builtin.command: netbird service install
+  args:
+    creates: /etc/systemd/system/netbird.service
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Start NetBird at boot
+  ansible.builtin.service:
+    name: netbird
+    state: started
+    enabled: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Read the connection state
+  ansible.builtin.command: netbird status
+  register: netbird_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Once registered, the machine stays in the network: the key is only read on the first run
+- name: Register the machine in the NetBird network
+  when: >-
+    netbird_status.rc != 0
+    or 'NeedsLogin' in netbird_status.stdout
+    or 'Management: Disconnected' in netbird_status.stdout
+  block:
+    - name: Refuse to register without a setup key
+      ansible.builtin.assert:
+        that: netbird_setup_key | length > 0
+        fail_msg: set vault_netbird_setup_key in vault.yml to register this machine
+
+    - name: Register with the setup key
+      ansible.builtin.command: netbird up --setup-key "{{ netbird_setup_key }}"
+      no_log: true
+      changed_when: true
