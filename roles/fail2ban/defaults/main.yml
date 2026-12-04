@@ -1,0 +1,5 @@
+# Addresses never banned, such as our private network; the host's own list comes from the inventory
+fail2ban_ignore: [127.0.0.1/8, "::1"]
+fail2ban_bantime: 1h
+fail2ban_findtime: 10m
+fail2ban_maxretry: 5

@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[DEFAULT]
+ignoreip = {{ fail2ban_ignore | join(' ') }}
+bantime = {{ fail2ban_bantime }}
+# A repeat offender stays banned longer each time
+bantime.increment = true
+findtime = {{ fail2ban_findtime }}
+maxretry = {{ fail2ban_maxretry }}
+
+[sshd]
+enabled = true
+backend = systemd

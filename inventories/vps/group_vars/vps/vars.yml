@@ -23,3 +23,6 @@ edge_caddy_version: "2.11.9"
 
 # The shared Caddy holds 80/443
 edge_start: true
+
+# Never banned: the machine itself and the NetBird network
+fail2ban_ignore: [127.0.0.1/8, "::1", 100.119.0.0/16]

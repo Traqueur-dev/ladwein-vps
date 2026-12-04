@@ -31,6 +31,7 @@ connaît toujours aucun projet.
 | `roles/docker` | Docker Engine et le plugin compose, depuis le dépôt de Docker |
 | `roles/edge` | Caddy en Docker Compose, le réseau partagé `edge` et le dossier des sites |
 | `roles/netbird` | l'agent NetBird : l'accès d'administration et les liaisons privées vers d'autres machines |
+| `roles/fail2ban` | fail2ban : le SSH de l'hôte, et les prisons que les projets y déposent |
 | `docs/` | la carte de ce qui tourne sur le VPS |
 
 ## Le contrat avec les projets
@@ -42,6 +43,12 @@ Un projet qui veut être servi sur Internet :
    collisions (`nora`, `projo-site`…) ;
 3. recharge Caddy après tout changement de son fichier :
    `docker exec edge-caddy caddy reload --config /etc/caddy/Caddyfile`.
+
+Un projet qui veut bannir les adresses qui forcent ses mots de passe dépose aussi son filtre dans
+`/etc/fail2ban/filter.d/<projet>-*.conf` et sa prison dans `/etc/fail2ban/jail.d/<projet>.conf`, puis lance
+`fail2ban-client reload`. Ses filtres lisent les journaux que son site Caddy écrit dans `/srv/edge/data/`. Comme Caddy
+tourne dans Docker, la prison bannit dans la chaîne `DOCKER-USER` (`banaction = iptables-allports`,
+`chain = DOCKER-USER`) : la chaîne `INPUT` ne voit pas ce trafic.
 
 Un service d'administration peut aussi n'écouter que sur l'adresse NetBird du VPS : le pare-feu laisse entrer tout ce qui
 arrive par l'interface NetBird `wt0`, et rien d'autre ne l'atteint.

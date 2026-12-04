@@ -1,0 +1,3 @@
+- name: Reload fail2ban
+  ansible.builtin.command: fail2ban-client reload
+  changed_when: true
