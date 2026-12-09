@@ -19,7 +19,7 @@ dossier accessible en écriture à tous, ce que sont les disques Windows vus de 
 
 ## Ce qui tourne dessus
 
-![Les points d'entrée du VPS, le Caddy commun, et les conteneurs de valkn-infra et de projo](docs/carte.svg)
+![Les points d'entrée du VPS, le Caddy commun, et les conteneurs de valkn-infra, de projo et de traqueur.dev](docs/carte.svg)
 
 Cette carte est un état des lieux, mis à jour à la main quand un projet arrive ou part : le code de ce dépôt, lui, ne
 connaît toujours aucun projet.
